@@ -234,10 +234,12 @@ const BITFIELD_ENUMS = {
   'blox.GpioModule.Status.faultsHistory60m': 'GpioErrorFlags',
 };
 
-// Numeric (bit flag) TS enums generated from a proto enum. String enums are
-// the default; these are used with bitwise operators in the UI.
+// Numeric TS enums generated from a proto enum. String enums are the default;
+// these are used with bitwise operators in the UI, or, with flags: false, keyed
+// by a field that holds a number, as SysInfo's resetData.
 const NUMERIC_ENUMS = {
   ChannelCapabilities: { source: 'blox.IoArray.ChannelCapabilities' },
+  ResetData: { source: 'blox.SysInfo.ResetData', stripPrefix: 'RESET_DATA_', flags: false },
   GpioErrorFlags: {
     source: 'blox.GpioModule.ErrorFlags',
     // The UI references the short names; renaming them is a small follow-up.
@@ -278,6 +280,7 @@ const ENUM_REGION_ORDER = [
   'SequenceStoreMode',
   'Spark2Hardware',
   'ResetReason',
+  'ResetData',
   'SparkPlatform',
   'TouchCalibrated',
   ['Wifi', ['WifiSecurityType', 'WifiCipherType']],
@@ -1195,8 +1198,10 @@ class Generator {
     }
 
     const body = [TYPES_PREAMBLE, ...regions].join('\n');
+    // a field's comment may name an enum the field's type does not use
+    const code = body.replace(/^\s*\/\/.*$/gm, '');
     const used = enumNames
-      .filter((n) => new RegExp(`\\b${n}\\b`).test(body))
+      .filter((n) => new RegExp(`\\b${n}\\b`).test(code))
       .sort(cmpName);
     const imports = `import {\n${used.map((n) => `  ${n},`).join('\n')}\n} from './spark-block-enums';\n`;
     return `${HEADER}\n${imports}\n${body}`;
@@ -1345,8 +1350,8 @@ function emitNumericEnum(tsName, enm, config) {
     }
     member = config.rename?.[member] ?? member;
     const literal =
-      value === 0
-        ? '0'
+      value === 0 || config.flags === false
+        ? String(value)
         : Number.isInteger(Math.log2(value))
           ? `1 << ${Math.log2(value)}`
           : String(value);
