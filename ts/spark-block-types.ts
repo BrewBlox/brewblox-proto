@@ -757,9 +757,9 @@ export interface SysInfoBlock extends Block {
     // reports 0, which is left out.
     mainTaskStackFreeLowest?: Readonly<number>;
     resetReason: Readonly<ResetReason>;
-    // More about resetReason, for a restart the firmware made itself: 0 adds nothing, 1 to 127
-    // are reserved, and 128 to 255 are free for the application to use. After a Panic on a
-    // Spark 2 or 3, it holds Device OS's crash code.
+    // More about resetReason, for a restart the firmware made itself: a ResetData value, 0 adding
+    // nothing, or from 128 up the application's. After a Panic on a Spark 2 or 3, it holds Device
+    // OS's panic code.
     resetData: Readonly<number>;
   };
 }

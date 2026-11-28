@@ -51,6 +51,25 @@ enum ResetReason {
   RESET_REASON_FIRMWARE_UPDATE_ABORTED = 23;
 }
 
+// What resetData holds after a restart the firmware made itself, where it names one; values
+// from 128 up are the application's.
+enum ResetData {
+  RESET_DATA_NOT_SPECIFIED = 0;
+  // a Spark 2 or 3's application watchdog
+  RESET_DATA_WATCHDOG = 1;
+  RESET_DATA_CBOX_RESET = 2;
+  RESET_DATA_CBOX_FACTORY_RESET = 3;
+  RESET_DATA_FIRMWARE_UPDATE_FAILED = 4;
+  RESET_DATA_LISTENING_MODE_EXIT = 5;
+  RESET_DATA_FIRMWARE_UPDATE_SUCCESS = 6;
+  RESET_DATA_OUT_OF_MEMORY = 7;
+  RESET_DATA_FIRMWARE_UPDATE_TCP_SERVER_FAILED = 8;
+  RESET_DATA_PROVISIONING_REQUESTED = 9;
+  RESET_DATA_PROVISIONING_DONE = 10;
+  // the provisioning session could not start
+  RESET_DATA_PROVISIONING_FAILED = 11;
+}
+
 message Block {
   option (brewblox.msg).objtype = SysInfo;
 
@@ -162,9 +181,9 @@ message Block {
   ];
 
   ResetReason resetReason = 23 [(brewblox.field).readonly = true];
-  // More about resetReason, for a restart the firmware made itself: 0 adds nothing, 1 to 127
-  // are reserved, and 128 to 255 are free for the application to use. After a Panic on a
-  // Spark 2 or 3, it holds Device OS's crash code.
+  // More about resetReason, for a restart the firmware made itself: a ResetData value, 0 adding
+  // nothing, or from 128 up the application's. After a Panic on a Spark 2 or 3, it holds Device
+  // OS's panic code.
   uint32 resetData = 24 [
     (brewblox.field).readonly = true,
     (nanopb).int_size = IS_8

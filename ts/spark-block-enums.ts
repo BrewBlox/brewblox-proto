@@ -355,6 +355,23 @@ export const ResetReason = Enum(
 );
 // #endregion ResetReason
 
+// #region ResetData
+export enum ResetData {
+  NOT_SPECIFIED = 0,
+  WATCHDOG = 1, // a Spark 2 or 3's application watchdog
+  CBOX_RESET = 2,
+  CBOX_FACTORY_RESET = 3,
+  FIRMWARE_UPDATE_FAILED = 4,
+  LISTENING_MODE_EXIT = 5,
+  FIRMWARE_UPDATE_SUCCESS = 6,
+  OUT_OF_MEMORY = 7,
+  FIRMWARE_UPDATE_TCP_SERVER_FAILED = 8,
+  PROVISIONING_REQUESTED = 9,
+  PROVISIONING_DONE = 10,
+  PROVISIONING_FAILED = 11, // the provisioning session could not start
+}
+// #endregion ResetData
+
 // #region SparkPlatform
 export const SparkPlatform = Enum(
   'PLATFORM_UNKNOWN',
